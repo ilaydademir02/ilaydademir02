@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hatcher Chapter 1 Quiz</title>
+<style>
+:root{--bg:#fbfbf9;--fg:#1c1c1c;--mut:#6b6b6b;--line:#ddd;--ok:#1f7a3a;--okbg:#e6f4ea;--no:#a82a2a;--nobg:#fbeaea;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#e8e8e8;--mut:#999;--line:#333;--ok:#6fd08c;--okbg:#17301f;--no:#ff8c8c;--nobg:#361b1b;--card:#1c1c1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.mut{color:var(--mut);font-size:.9rem}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--fg)}
+button:disabled{cursor:default}
+.list button,.opts button{display:block;width:100%;text-align:left;margin:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.q{font-size:1.1rem;margin:18px 0 12px;white-space:pre-line}
+.opts button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opts button.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.exp{border-left:3px solid var(--line);padding:4px 12px;margin:14px 0}
+.top{display:flex;justify-content:space-between;gap:10px}
+.bar{height:3px;background:var(--line);margin-top:8px}.bar i{display:block;height:3px;background:var(--fg)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Each question: [question, CORRECT answer, wrong, wrong, wrong, explanation]. Options are shuffled when shown.
+const SETS = [
+{name:`1. Paths, homotopy, π₁`, qs:[
+[`What is required of a homotopy of paths fₜ from f₀ to f₁?`,`fₜ(0) and fₜ(1) are independent of t, and F(s,t)=fₜ(s) is continuous`,`Each fₜ is continuous; endpoints may move`,`Each fₜ is injective and F is continuous`,`f₀ and f₁ have the same image`,`Endpoints stay fixed during the whole deformation, and continuity is required jointly in (s,t). If endpoints could move, every path would be homotopic to a constant.`],
+[`In a convex set X ⊂ ℝⁿ, two paths f₀, f₁ with the same endpoints are homotopic via…`,`fₜ = (1−t)f₀ + t f₁`,`fₜ(s) = f₀(ts)`,`fₜ = f₀ · f₁ restricted to [0,t]`,`fₜ(s) = f₁((1−t)s)`,`The linear homotopy stays in X by convexity and fixes endpoints. Hence π₁(X)=0 for every convex X.`],
+[`When f(1)=g(0), the product path f·g is…`,`f(2s) on [0,½], then g(2s−1) on [½,1]`,`g(2s) on [0,½], then f(2s−1) on [½,1]`,`s ↦ f(s)g(s)`,`s ↦ f(g(s))`,`Hatcher composes left to right: first f, then g, each at double speed.`],
+[`Composition of paths, before passing to homotopy classes, is…`,`not associative in general; (f·g)·h is only homotopic to f·(g·h)`,`strictly associative`,`commutative`,`associative only for loops`,`The two sides run through f, g, h at different speeds. They differ by a reparametrization, which is homotopic to the identity.`],
+[`A reparametrization f∘φ, with φ:I→I continuous, φ(0)=0 and φ(1)=1, is…`,`always homotopic to f rel endpoints`,`homotopic to f only if φ is increasing`,`homotopic to f only if φ is a homeomorphism`,`equal to f`,`Use φₜ(s)=(1−t)φ(s)+ts. Then f∘φₜ is a homotopy from f∘φ to f. No monotonicity is needed.`],
+[`In π₁(X,x₀), the inverse of [f] is represented by…`,`s ↦ f(1−s)`,`s ↦ −f(s)`,`s ↦ f(s/2)`,`the constant loop at x₀`,`The reversed loop satisfies f · f̄ ≃ constant. The constant loop is the identity element.`],
+[`For a path h from x₀ to x₁, the change-of-basepoint map βₕ : π₁(X,x₁) → π₁(X,x₀) is…`,`[f] ↦ [h·f·h̄], an isomorphism`,`[f] ↦ [h·f], a bijection that is not a homomorphism`,`[f] ↦ [h·f·h], a homomorphism`,`[f] ↦ [f], the identity`,`Its inverse is β of h̄. So for path-connected X the group π₁(X) is well defined up to isomorphism.`],
+[`For path-connected X, the isomorphism βₕ depends only on the endpoints of h (for all choices) if and only if…`,`π₁(X) is abelian`,`π₁(X) is finite`,`X is locally path-connected`,`π₁(X) is free`,`Two choices of h differ by conjugation by a loop. All conjugations are trivial exactly when the group is abelian.`],
+[`X is simply connected means…`,`X is path-connected and π₁(X)=0`,`X is connected and compact`,`π₁(X,x₀)=0 for one point x₀`,`X is contractible`,`Both conditions are needed. S² is simply connected but not contractible.`],
+[`Which space has trivial π₁ at every basepoint but is NOT simply connected?`,`S⁰ (two points)`,`S²`,`ℝ³`,`A closed disk`,`S⁰ is not path-connected. π₁ only sees the path component of the basepoint.`],
+[`X is simply connected if and only if…`,`there is exactly one homotopy class of paths between any two points`,`every two paths in X are homotopic with free endpoints`,`every map S² → X is constant`,`X deformation retracts to a point`,`Existence of a path gives path-connectedness; uniqueness of its class gives π₁=0.`],
+[`A map f : S¹ → X is nullhomotopic if and only if…`,`it extends to a map D² → X`,`it is not surjective`,`it is not injective`,`X is path-connected`,`A nullhomotopy S¹×I → X collapses S¹×{1}, giving a map of the disk, and conversely.`],
+[`For path-connected X, two loops at x₀ are freely homotopic (basepoint allowed to move) iff their classes in π₁ are…`,`conjugate`,`equal`,`inverse to each other`,`commuting`,`The path traced by the basepoint is a loop h, and [g]=[h][f][h]⁻¹ up to the direction convention. So free classes [S¹,X] = conjugacy classes of π₁.`]
+]},
+{name:`2. The circle and its applications`, qs:[
+[`π₁(S¹) is…`,`ℤ, generated by the loop going once around`,`ℤ₂`,`0`,`ℝ`,`Φ(n)=[ωₙ] with ωₙ(s)=(cos 2πns, sin 2πns) is an isomorphism ℤ → π₁(S¹).`],
+[`The key covering map used to compute π₁(S¹) is…`,`p : ℝ → S¹, p(s)=(cos 2πs, sin 2πs)`,`p : S¹ → S¹, z ↦ z²`,`p : I → S¹ with p(0)=p(1)`,`p : S² → S¹, a projection`,`Picture ℝ as a helix above the circle. A loop lifts to a path from 0 to an integer, its winding number.`],
+[`Path lifting for p : ℝ → S¹ says: given a path f starting at x₀ and x̃₀ ∈ p⁻¹(x₀),`,`there is a unique lift starting at x̃₀`,`there is a lift, but it is not unique`,`there is a unique lift only if f is a loop`,`the lift of a loop is again a loop`,`Existence and uniqueness. A lift of a loop need not close up: ω₁ lifts to a path from 0 to 1.`],
+[`Which fact gives injectivity of Φ : ℤ → π₁(S¹)?`,`Homotopies of paths lift, so homotopic loops have lifts with the same endpoint`,`Every loop is surjective`,`S¹ is compact`,`ℝ² is contractible`,`If ωₘ ≃ ωₙ, the lifted homotopy keeps the endpoint fixed, so m=n. Surjectivity uses path lifting.`],
+[`In Hatcher's proof of the fundamental theorem of algebra, for large r the loop built from p(z) on |z|=r is homotopic to…`,`ωₙ, where n = deg p`,`the constant loop`,`ω₁`,`ω₂ₙ`,`If p had no root, all these loops would be homotopic to r=0 (constant). For large r the zⁿ term dominates, giving ωₙ, so n=0.`],
+[`Brouwer's theorem for D² is proved by showing that a fixed-point-free h : D² → D² would give…`,`a retraction D² → S¹`,`a homeomorphism D² → S¹`,`a covering map S¹ → D²`,`an embedding S² → ℝ²`,`Send x to where the ray from h(x) through x hits S¹. No retraction exists, since ℤ cannot inject into 0.`],
+[`Which space admits a continuous self-map with NO fixed point?`,`The open disk`,`The closed disk D²`,`A closed interval [0,1]`,`A closed square`,`The open disk is homeomorphic to ℝ², where translations have no fixed point. Compactness matters. An annulus with a rotation is another counterexample.`],
+[`Borsuk–Ulam in dimension 2: every continuous f : S² → ℝ² …`,`has x with f(x)=f(−x)`,`has x with f(x)=x`,`has x with f(x)=0`,`is constant on a great circle`,`In particular S² is not homeomorphic to any subset of ℝ².`],
+[`Which shows that Borsuk–Ulam fails for the torus S¹×S¹ with antipodal map (x,y) ↦ (−x,−y)?`,`f(x,y)=x ∈ S¹ ⊂ ℝ²`,`f(x,y)=(0,0)`,`f(x,y)=(1,0)`,`There is no counterexample: it holds`,`Here f(−x,−y)=−x ≠ x for every point. The other proposed maps are constant, so they satisfy the conclusion.`],
+[`If S² is a union of closed sets, which statement is true?`,`With three sets, one of them contains a pair of antipodal points`,`With four sets, one of them contains a pair of antipodal points`,`With three sets, they have a common point`,`With two sets, they are disjoint`,`Apply Borsuk–Ulam to the distances to two of the sets. Four sets can fail: project the faces of a tetrahedron to the sphere.`],
+[`For path-connected X and Y, π₁(X×Y) is…`,`π₁(X) × π₁(Y)`,`π₁(X) ∗ π₁(Y)`,`π₁(X) ⊗ π₁(Y)`,`π₁(X) ⊕ π₁(Y) modulo commutators`,`A loop in a product is a pair of loops. Example: π₁(torus)=ℤ×ℤ. The free product belongs to wedge sums.`],
+[`In proving π₁(Sⁿ)=0 for n≥2, why is "a loop misses a point, so it contracts" not enough?`,`A loop can be surjective (space-filling), so it must first be homotoped to miss a point`,`Sⁿ minus a point is not contractible`,`Loops in Sⁿ are never surjective`,`The basepoint cannot be fixed`,`Once the loop misses a point it lives in Sⁿ−pt ≅ ℝⁿ and is nullhomotopic. Space-filling curves make the first step necessary.`],
+[`How does π₁ show that ℝ² is not homeomorphic to ℝⁿ for n≠2?`,`Remove a point: ℝⁿ−pt ≅ Sⁿ⁻¹×ℝ, and compare (path-)connectivity and π₁`,`π₁(ℝ²) ≠ π₁(ℝⁿ)`,`ℝ² is compact but ℝⁿ is not`,`ℝⁿ is not simply connected`,`Both are contractible, so remove a point first. n=1: ℝ−pt is disconnected. n>2: π₁=0, while ℝ²−pt has π₁=ℤ.`],
+[`An odd map f : S¹ → S¹ (f(−x)=−f(x)) has degree…`,`odd, so it is not nullhomotopic`,`even`,`zero`,`exactly ±1`,`This is the heart of Borsuk–Ulam. z ↦ z³ is odd of degree 3, so the degree need not be ±1.`]
+]},
+{name:`3. Induced maps, retractions, homotopy equivalence`, qs:[
+[`For φ : (X,x₀) → (Y,y₀), the induced map φ* is…`,`[f] ↦ [φ∘f]`,`[f] ↦ [f∘φ]`,`[f] ↦ [φ⁻¹∘f]`,`[f] ↦ [φ]·[f]`,`Functoriality: (φψ)* = φ*ψ* and id* = id. So homeomorphisms induce isomorphisms.`],
+[`If r : X → A is a retraction and i : A → X the inclusion, then on π₁…`,`i* is injective and r* is surjective`,`i* is surjective and r* is injective`,`both are isomorphisms`,`i* is trivial`,`ri = id gives r*i* = id.`],
+[`If X deformation retracts onto A, then i* : π₁(A) → π₁(X) is…`,`an isomorphism`,`injective but maybe not surjective`,`surjective but maybe not injective`,`zero`,`The deformation pushes every loop of X into A, giving surjectivity; the retraction gives injectivity.`],
+[`Is the inclusion of a subspace always injective on π₁?`,`No: S¹ ⊂ D² induces ℤ → 0`,`Yes, since inclusions are injective`,`Yes, if the subspace is closed`,`Yes, if both spaces are path-connected`,`A loop that is essential in A may bound a disk in X.`],
+[`Does a surjective map always induce a surjection on π₁?`,`No: z ↦ z² on S¹ induces multiplication by 2`,`Yes, always`,`Yes, if the spaces are compact`,`Yes, if the map is open`,`z ↦ z² is surjective, open, between compact spaces, but its image on π₁ is 2ℤ.`],
+[`Is there a retraction of the solid torus S¹×D² onto its boundary torus?`,`No: ℤ² cannot inject into ℤ`,`Yes, radially`,`Yes, but not a deformation retraction`,`No, because the solid torus is not compact`,`A retraction would make i* : π₁(torus) → π₁(solid torus) injective. Radial projection is undefined at the core.`],
+[`The Möbius band retracts onto…`,`its core circle but not its boundary circle`,`its boundary circle but not its core circle`,`both`,`neither`,`It deformation retracts to the core. The boundary is 2× the generator, and no homomorphism ℤ → 2ℤ restricts to the identity on 2ℤ.`],
+[`If φ : X → Y is a homotopy equivalence, then φ* : π₁(X,x₀) → π₁(Y,φ(x₀)) is…`,`an isomorphism`,`only injective`,`only surjective`,`an isomorphism only if φ(x₀)=x₀`,`This holds for every basepoint. The proof handles the moving basepoint with βₕ.`],
+[`If φₜ : X → Y is a homotopy and h(t)=φₜ(x₀), then…`,`φ₀* = βₕ ∘ φ₁*`,`φ₀* = φ₁* always`,`φ₁* is trivial`,`φ₀* ∘ φ₁* = βₕ`,`The induced maps agree up to change of basepoint along the track of x₀.`],
+[`"If φ* is trivial on π₁ then φ is nullhomotopic." Which is a counterexample?`,`The identity map of S²`,`A constant map S¹ → S¹`,`The identity map of S¹`,`The inclusion S¹ → D²`,`π₁(S²)=0, yet id of S² is not nullhomotopic (proved with homology in Chapter 2). The converse direction, nullhomotopic ⇒ φ* trivial, is true.`],
+[`Two spaces with isomorphic π₁ are necessarily homotopy equivalent?`,`No: S² and a point`,`Yes`,`Yes, if both are compact`,`Yes, if both are CW complexes`,`S² and a point are compact CW complexes with trivial π₁ but are not homotopy equivalent.`],
+[`Can there be a retraction ℝ³ → A where A is homeomorphic to S¹?`,`No`,`Yes, for the unit circle`,`Yes, if A is unknotted`,`Yes, if A is knotted`,`π₁(A)=ℤ would have to inject into π₁(ℝ³)=0.`],
+[`Does the torus S¹×S¹ retract onto the circle S¹×{pt}?`,`Yes, by (x,y) ↦ (x,pt)`,`No, since π₁ differ`,`No, since the torus is a surface`,`Only up to homotopy`,`The projection is a retraction: ℤ injects into ℤ². But it is not a deformation retraction.`]
+]},
+{name:`4. Free products and van Kampen`, qs:[
+[`The free product ℤ₂ ∗ ℤ₂ is…`,`infinite and non-abelian`,`of order 4`,`isomorphic to ℤ₂×ℤ₂`,`isomorphic to ℤ`,`Words alternate abab… of any length. ⟨ab⟩ ≅ ℤ has index 2.`],
+[`Universal property of the free product ∗Gα:`,`any family of homomorphisms Gα → H extends uniquely to ∗Gα → H`,`any homomorphism H → ∗Gα factors through some Gα`,`any family Gα → H extends only if H is abelian`,`it is the direct product of the Gα`,`This is how the map Φ : ∗π₁(Aα) → π₁(X) in van Kampen is defined.`],
+[`X is a union of open path-connected Aα containing x₀. Φ : ∗π₁(Aα) → π₁(X) is surjective if…`,`each Aα ∩ Aβ is path-connected`,`each Aα is simply connected`,`each triple intersection is empty`,`X is compact`,`Pairwise path-connected intersections let you cut any loop into loops lying in single Aα.`],
+[`For the kernel of Φ to be generated by the elements iαβ(ω)·iβα(ω)⁻¹ (as a normal subgroup), one also needs…`,`each triple intersection Aα∩Aβ∩Aγ path-connected`,`each Aα contractible`,`finitely many Aα`,`each intersection simply connected`,`With only two sets this is automatic once A∩B is path-connected.`],
+[`Why does van Kampen not apply to S¹ written as two open arcs?`,`The intersection is not path-connected`,`The arcs are not open`,`The arcs are not simply connected`,`S¹ is not path-connected`,`Both arcs are contractible, yet π₁(S¹)=ℤ≠0: even surjectivity fails.`],
+[`X = A∪B, open, path-connected, with A∩B simply connected. Then π₁(X) ≅`,`π₁(A) ∗ π₁(B)`,`π₁(A) × π₁(B)`,`π₁(A) ⊕ π₁(B) modulo π₁(A∩B)`,`0`,`There are no relations to add. Basepoint in A∩B.`],
+[`X = A∪B as in van Kampen (A∩B path-connected) and B simply connected. Then π₁(X) is…`,`π₁(A) modulo the normal closure of the image of π₁(A∩B)`,`π₁(A)`,`π₁(A∩B)`,`π₁(A) ∗ π₁(A∩B)`,`Gluing in B kills exactly the loops coming from A∩B. This is the pattern behind attaching 2-cells.`],
+[`π₁ of the wedge S¹∨S¹ is…`,`the free group ℤ∗ℤ`,`ℤ×ℤ`,`ℤ`,`ℤ₂∗ℤ₂`,`Generally π₁(∨Xα)=∗π₁(Xα) when each basepoint is a deformation retract of an open neighborhood.`],
+[`The shrinking wedge of circles (Hawaiian earring) has π₁ which is…`,`uncountable`,`free on countably many generators, like ∨∞ S¹`,`trivial`,`ℤ`,`A loop can go around infinitely many circles. It is not the wedge sum ∨S¹: the topology at the wedge point differs.`],
+[`π₁(ℝ³ − S¹), where S¹ is an unknotted circle, is…`,`ℤ`,`ℤ∗ℤ`,`0`,`ℤ×ℤ`,`ℝ³−S¹ deformation retracts onto S¹∨S².`],
+[`Complements in ℝ³ of two circles A, B: π₁ is…`,`ℤ∗ℤ if unlinked, ℤ×ℤ if linked`,`ℤ×ℤ if unlinked, ℤ∗ℤ if linked`,`ℤ∗ℤ in both cases`,`ℤ in both cases`,`Linked: it retracts to S²∨(torus). Unlinked: to S¹∨S¹∨S²∨S². This proves the circles cannot be unlinked.`],
+[`The torus knot K = K(m,n), m and n coprime, has π₁(ℝ³−K) ≅`,`⟨a,b | aᵐ = bⁿ⟩`,`⟨a,b | aᵐ = bⁿ = 1⟩`,`ℤₘ × ℤₙ`,`⟨a,b | aᵐbⁿ = bⁿaᵐ⟩`,`The complement retracts to a 2-complex made of two mapping cylinders. Modulo the center this gives ℤₘ∗ℤₙ.`],
+[`π₁ of ℝ² minus n points is…`,`free on n generators`,`ℤⁿ`,`free on n−1 generators`,`0`,`It deformation retracts to a wedge of n circles.`],
+[`π₁ of ℝ³ minus n distinct lines through the origin is…`,`free on 2n−1 generators`,`free on n generators`,`free on 2n generators`,`ℤⁿ`,`It retracts to S² minus 2n points, which is ℝ² minus 2n−1 points. Check n=1: ℤ.`]
+]},
+{name:`5. Cell complexes and surfaces`, qs:[
+[`Attaching 2-cells to path-connected X along loops φα gives Y. The map π₁(X) → π₁(Y) is…`,`surjective, with kernel the normal closure of the loops hα φα h̄α`,`injective, with free cokernel`,`an isomorphism`,`surjective, with kernel just the subgroup generated by the φα`,`Each 2-cell adds a relation. The NORMAL closure is essential, and hα is a path to the basepoint.`],
+[`Attaching n-cells with n≥3 to X changes π₁ how?`,`Not at all`,`Adds one generator per cell`,`Adds one relation per cell`,`Kills π₁`,`So π₁ of a CW complex depends only on its 2-skeleton: π₁(X²) ≅ π₁(X).`],
+[`π₁ of the closed orientable surface of genus g:`,`⟨a₁,b₁,…,a_g,b_g | [a₁,b₁]⋯[a_g,b_g]⟩`,`⟨a₁,…,a_g | a₁²⋯a_g²⟩`,`ℤ^{2g}`,`the free group on 2g generators`,`One 0-cell, 2g 1-cells, one 2-cell attached along the product of commutators. It is ℤ² only when g=1.`],
+[`The abelianization of π₁ of the orientable genus-g surface is…`,`ℤ^{2g}`,`ℤ^{g}`,`ℤ^{2g−1} ⊕ ℤ₂`,`0`,`The relator is a product of commutators, so it vanishes. Hence different genera give non-homotopy-equivalent surfaces.`],
+[`The abelianization of π₁ of the non-orientable surface N_g (g crosscaps) is…`,`ℤ₂ ⊕ ℤ^{g−1}`,`ℤ^{g}`,`ℤ₂^{g}`,`ℤ^{2g}`,`The relation becomes 2(a₁+…+a_g)=0. Take a₁+…+a_g as a basis element: it has order 2.`],
+[`π₁(ℝP²) is…`,`ℤ₂`,`ℤ`,`0`,`ℤ₂×ℤ₂`,`One cell in each dimension 0,1,2; the 2-cell is attached by a², giving ⟨a | a²⟩.`],
+[`π₁(ℝPⁿ) for n≥2 and π₁(ℂPⁿ) are respectively…`,`ℤ₂ and 0`,`ℤ₂ and ℤ`,`ℤ and 0`,`0 and ℤ₂`,`ℝPⁿ has the 2-skeleton ℝP². ℂPⁿ has cells only in even dimensions, 2-skeleton S².`],
+[`S¹ with a 2-cell attached by z ↦ zⁿ has π₁ =`,`ℤₙ`,`ℤ`,`0`,`ℤ∗ℤₙ`,`Presentation ⟨a | aⁿ⟩.`],
+[`Which groups are π₁ of some 2-dimensional cell complex?`,`Every group`,`Only finitely presented groups`,`Only free groups`,`Only countable groups`,`Take a presentation: a wedge of circles for generators, one 2-cell per relator. Infinite (even uncountable) presentations are allowed.`],
+[`A presentation of π₁ of the Klein bottle is…`,`⟨a,b | abab⁻¹⟩`,`⟨a,b | aba⁻¹b⁻¹⟩`,`⟨a,b | a², b²⟩`,`⟨a | a²⟩`,`Equivalently ⟨c,d | c²d²⟩. aba⁻¹b⁻¹ is the torus; ⟨a,b|a²,b²⟩ is ℤ₂∗ℤ₂.`],
+[`A torus minus one point deformation retracts to…`,`S¹∨S¹, with the puncture's boundary loop representing aba⁻¹b⁻¹`,`S¹`,`S²`,`S¹×S¹`,`So π₁ is free on a, b. Filling the puncture back imposes the commutator relation.`],
+[`In the genus-2 surface, let C be a circle separating it into two punctured tori. Does the surface retract onto C?`,`No: C is trivial in the abelianization`,`Yes, as for any embedded circle`,`No: C is nullhomotopic in the surface`,`Yes, by collapsing one half`,`A retraction would send a product of commutators to a generator of ℤ, impossible. C is not nullhomotopic. Some non-separating circles ARE retracts.`],
+[`π₁ of S² with its north and south poles identified is…`,`ℤ`,`0`,`ℤ₂`,`ℤ∗ℤ`,`It is homotopy equivalent to S²∨S¹.`]
+]},
+{name:`6. Covering spaces and lifting`, qs:[
+[`p : X̃ → X is a covering space if each x ∈ X has an open neighborhood U such that…`,`p⁻¹(U) is a union of disjoint open sets, each mapped homeomorphically onto U`,`p⁻¹(U) is connected and maps onto U`,`p is injective on p⁻¹(U)`,`p⁻¹(U) is finite`,`U is called evenly covered. p⁻¹(U) may be empty, since Hatcher does not require surjectivity.`],
+[`p : (0,2) → S¹, s ↦ e^{2πis}. It is…`,`a surjective local homeomorphism but not a covering map`,`a 2-sheeted covering`,`the universal cover`,`not a local homeomorphism`,`The point 1 has no evenly covered neighborhood. Local homeomorphism is weaker than covering.`],
+[`For a covering space, p* : π₁(X̃,x̃₀) → π₁(X,x₀) is…`,`injective`,`surjective`,`an isomorphism`,`zero`,`A nullhomotopy downstairs lifts. The image consists of loops whose lift at x̃₀ is a loop.`],
+[`For X, X̃ path-connected, the number of sheets equals…`,`the index of p*π₁(X̃) in π₁(X)`,`the order of π₁(X̃)`,`the order of π₁(X)`,`the number of generators of π₁(X)`,`Lifting loops gives a bijection from cosets H[g] to the fiber p⁻¹(x₀).`],
+[`Lifting criterion: for Y path-connected and locally path-connected, f : (Y,y₀) → (X,x₀) lifts iff…`,`f*π₁(Y) ⊂ p*π₁(X̃)`,`p*π₁(X̃) ⊂ f*π₁(Y)`,`f* is injective`,`Y is compact`,`In particular any map from a simply connected, locally path-connected space lifts.`],
+[`Unique lifting: two lifts of f : Y → X are identical if Y is connected and they…`,`agree at one point`,`are homotopic`,`have the same image`,`agree on no point`,`The set where they agree is open and closed.`],
+[`Every map Sⁿ → S¹ with n≥2 is…`,`nullhomotopic`,`surjective`,`constant`,`of degree 1`,`It lifts to ℝ because π₁(Sⁿ)=0, and ℝ is contractible. Same argument for ℝP² → S¹.`],
+[`Why is local path-connectedness needed in the lifting criterion?`,`A simply connected space such as the quasi-circle can map to S¹ without lifting to ℝ`,`Otherwise p* is not injective`,`Otherwise path lifting fails`,`It is only for convenience and can be dropped`,`Path and homotopy lifting need no such hypothesis; continuity of the constructed lift does.`],
+[`The universal cover of the torus is…`,`ℝ²`,`S²`,`the infinite cylinder`,`ℝ×S²`,`ℝ×ℝ → S¹×S¹. The cylinder is a cover too, but not simply connected.`],
+[`The universal cover of S¹∨S¹ is…`,`the infinite tree where every vertex has valence 4`,`the integer grid in ℝ²`,`ℝ with a circle at each integer`,`ℝ²`,`The grid is the cover corresponding to the commutator subgroup; it still has loops.`],
+[`A graph is a covering space of S¹∨S¹ (with oriented labelled edges) when each vertex has…`,`one incoming and one outgoing a-edge, and one of each b-edge`,`two outgoing a-edges and two incoming b-edges`,`valence 3`,`one a-edge and one b-edge`,`Each vertex must look locally like the wedge point.`],
+[`The free group on two generators contains…`,`free subgroups of every finite rank and of countably infinite rank`,`only free subgroups of rank ≤2`,`ℤ×ℤ`,`elements of order 2`,`Read them off from covering graphs of S¹∨S¹.`],
+[`How many connected 2-sheeted covers does S¹∨S¹ have, up to isomorphism?`,`3`,`1`,`2`,`4`,`Index-2 subgroups ↔ surjections ℤ∗ℤ → ℤ₂: there are three. Each is a graph with π₁ free of rank 3.`],
+[`Which is a 2-sheeted covering?`,`The torus over the Klein bottle`,`The Klein bottle over the torus`,`ℝP² over S²`,`S¹ over an interval`,`The torus is the orientable double cover of the Klein bottle. Similarly S² → ℝP².`]
+]},
+{name:`7. Classification, deck transformations, actions`, qs:[
+[`X is semilocally simply connected if each x has a neighborhood U such that…`,`π₁(U,x) → π₁(X,x) is trivial`,`U is simply connected`,`π₁(X) is trivial`,`U is contractible`,`Loops in U need only contract in X, not inside U.`],
+[`Which space has NO simply connected covering space?`,`The shrinking wedge of circles`,`S¹∨S¹`,`The torus`,`ℝP²`,`Every neighborhood of the bad point contains loops essential in the whole space.`],
+[`Which space is semilocally simply connected but not locally simply connected?`,`The cone on the shrinking wedge of circles`,`The shrinking wedge of circles`,`S¹∨S¹`,`ℝ²`,`The cone is contractible, but small neighborhoods of the bad point in the base are not simply connected.`],
+[`In the construction of the universal cover, the points of X̃ are…`,`homotopy classes (rel endpoints) of paths starting at x₀`,`loops at x₀`,`elements of π₁(X) × X`,`all paths in X`,`The projection sends [γ] to γ(1). The fiber over x₀ is π₁(X,x₀).`],
+[`For X path-connected, locally path-connected, semilocally simply connected: connected covers up to isomorphism, ignoring basepoints, correspond to…`,`conjugacy classes of subgroups of π₁(X)`,`subgroups of π₁(X)`,`normal subgroups of π₁(X)`,`elements of π₁(X)`,`WITH basepoints preserved they correspond to subgroups themselves.`],
+[`In the Galois correspondence, a larger subgroup H of π₁(X) corresponds to…`,`a smaller cover, covered by those of smaller subgroups`,`a cover with more sheets`,`a simply connected cover`,`a normal cover`,`The correspondence reverses order: H=1 is the universal cover, H=π₁ is X itself.`],
+[`A deck transformation of a path-connected cover is determined by…`,`the image of a single point`,`the images of one point in each sheet`,`its action on π₁`,`nothing less than all points`,`By unique lifting. So a non-identity deck transformation has no fixed points.`],
+[`With H = p*π₁(X̃), the cover is normal iff…`,`H is a normal subgroup of π₁(X)`,`H is abelian`,`H has finite index`,`H is trivial`,`Normal means deck transformations act transitively on each fiber.`],
+[`The deck group G(X̃) of a path-connected cover (X locally path-connected) is isomorphic to…`,`N(H)/H, where N(H) is the normalizer`,`π₁(X)/H in all cases`,`H`,`N(H)`,`π₁(X)/H is correct only when H is normal. For the universal cover G ≅ π₁(X).`],
+[`Is every 2-sheeted path-connected cover normal?`,`Yes: index-2 subgroups are normal`,`No`,`Only if π₁(X) is abelian`,`Only for graphs`,`Non-normal covers need at least 3 sheets, and S¹∨S¹ has such 3-sheeted ones.`],
+[`G acts on Y by a covering space action if each y has a neighborhood U with…`,`g₁(U) ∩ g₂(U) ≠ ∅ only when g₁ = g₂`,`g(U)=U for all g`,`finitely many g with g(U) ∩ U ≠ ∅`,`g(y) ≠ y for g≠1, with no condition on U`,`Then Y → Y/G is a normal cover. If Y is path-connected, G is its deck group, and G ≅ π₁(Y/G)/p*π₁(Y).`],
+[`Which is a free action that is NOT a covering space action?`,`ℤ acting on S¹ by an irrational rotation`,`ℤ acting on ℝ by integer translations`,`ℤ₂ acting on S² by the antipodal map`,`ℤ² acting on ℝ² by integer translations`,`Orbits are dense, so every neighborhood meets its translates. Free is not enough for infinite groups.`],
+[`ℤ acts on ℝ²−{0} by (x,y) ↦ (2x, y/2). This is…`,`a covering space action with a non-Hausdorff quotient`,`not a covering space action`,`a covering space action with quotient a torus`,`an action with fixed points`,`A nice action does not guarantee a Hausdorff quotient.`],
+[`The Cayley complex of a presentation of G is…`,`the universal cover of the 2-complex X_G built from the presentation`,`the 2-complex X_G itself`,`always a tree`,`a finite complex for every G`,`Its vertices are the elements of G. For ℤ×ℤ = ⟨a,b|[a,b]⟩ it is the plane tiled by squares.`]
+]},
+{name:`8. Examples and counterexamples (mixed)`, qs:[
+[`π₁(S¹×S²) =`,`ℤ`,`ℤ×ℤ`,`0`,`ℤ∗ℤ`,`Product formula: ℤ × 0.`],
+[`π₁(ℝP² × ℝP²) and π₁(ℝP² ∨ ℝP²) are…`,`ℤ₂×ℤ₂ and ℤ₂∗ℤ₂`,`ℤ₂∗ℤ₂ and ℤ₂×ℤ₂`,`both ℤ₂×ℤ₂`,`ℤ₄ and ℤ₂`,`Product gives a direct product (order 4); wedge gives a free product (infinite).`],
+[`The universal cover of S¹∨S² is…`,`a line with a sphere attached at each integer point`,`S²`,`ℝ with one sphere`,`ℝ²∨S²`,`Unwrap the circle; every lift of the wedge point carries its own copy of S².`],
+[`The universal cover of ℝP²∨ℝP² is…`,`an infinite chain of spheres`,`S²∨S²`,`two disjoint spheres`,`a 4-valent tree`,`π₁=ℤ₂∗ℤ₂ is infinite, so the cover has infinitely many sheets. This is its Cayley complex.`],
+[`S² with a disk glued along its equator has π₁ =`,`0`,`ℤ`,`ℤ₂`,`ℤ∗ℤ`,`It is homotopy equivalent to S²∨S².`],
+[`S² together with a diameter segment has π₁ =`,`ℤ`,`0`,`ℤ₂`,`ℤ∗ℤ`,`It is homotopy equivalent to S²∨S¹.`],
+[`Every map ℝP² → S¹×S¹ is…`,`nullhomotopic`,`surjective`,`a covering map`,`constant`,`ℤ₂ → ℤ² is trivial, so the map lifts to ℝ², which is contractible.`],
+[`A∪B with A, B open and simply connected, and A∩B nonempty and path-connected, is…`,`simply connected`,`contractible`,`possibly with π₁=ℤ`,`never compact`,`van Kampen. S² as two disks shows it need not be contractible.`],
+[`Which space is simply connected but not contractible?`,`S²`,`S¹`,`ℝ³`,`The torus`,`π₁ cannot detect the 2-dimensional hole.`],
+[`Which has a non-abelian fundamental group?`,`The Klein bottle`,`The torus`,`ℝP²`,`The Möbius band`,`In ⟨a,b | abab⁻¹⟩ we have bab⁻¹ = a⁻¹, and a has infinite order.`],
+[`ℝ³ minus a line has π₁ =`,`ℤ`,`0`,`ℤ∗ℤ`,`ℤ×ℤ`,`It retracts to a circle around the line.`],
+[`ℝ³ minus finitely many points has π₁ =`,`0`,`free on as many generators as points`,`ℤ`,`ℤⁿ`,`It is homotopy equivalent to a wedge of 2-spheres. Contrast with ℝ² minus points.`]
+]}
+];
+
+const $ = id => document.getElementById(id), app = $('app');
+const ALL = SETS.flatMap(s => s.qs);
+const KEY = 'hatcher1-missed';
+let missed = new Set();
+try { missed = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...missed])); } catch (e) {} };
+let seconds = 0, S = null, tick = null;
+
+function el(tag, text, attrs) {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  Object.assign(n, attrs || {});
+  return n;
+}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function home() {
+  clearInterval(tick); S = null; app.replaceChildren();
+  app.append(el('h1', 'Hatcher, Algebraic Topology: Chapter 1'),
+    el('div', 'Fundamental group, van Kampen, covering spaces. ' + ALL.length + ' questions.', {className:'mut'}));
+  const row = el('div', null, {className:'row'});
+  const sel = el('select', null, {id:'timer'});
+  [[0,'No timer'],[30,'30 s per question'],[60,'60 s per question'],[90,'90 s per question']]
+    .forEach(([v,t]) => sel.append(el('option', t, {value:v})));
+  sel.value = seconds; sel.onchange = () => seconds = +sel.value;
+  row.append(el('label', 'Timer:', {htmlFor:'timer'}), sel);
+  const list = el('div', null, {className:'list'});
+  const add = (label, qs, off) => list.append(el('button', label, {disabled:!!off, onclick:() => start(label, qs())}));
+  SETS.forEach(s => add(s.name + ' (' + s.qs.length + ')', () => shuffle(s.qs)));
+  add('Mixed exam: 20 random questions', () => shuffle(ALL).slice(0, 20));
+  const m = ALL.filter(q => missed.has(q[0]));
+  add('Review my mistakes (' + m.length + ')', () => shuffle(m), !m.length);
+  app.append(row, list);
+}
+
+function start(name, qs) { S = {name, qs, i:0, score:0, wrong:[]}; show(); }
+
+function show() {
+  clearInterval(tick);
+  if (S.i >= S.qs.length) return end();
+  const q = S.qs[S.i];
+  app.replaceChildren();
+  const top = el('div', null, {className:'top mut'});
+  const clock = el('span', '');
+  top.append(el('span', (S.i + 1) + ' / ' + S.qs.length + ' · score ' + S.score), clock);
+  const bar = el('div', null, {className:'bar'}), fill = el('i');
+  fill.style.width = (100 * S.i / S.qs.length) + '%'; bar.append(fill);
+  const opts = el('div', null, {className:'opts'});
+  const after = el('div'); after.setAttribute('aria-live', 'polite');
+  let done = false;
+  function answer(choice, why) {
+    if (done) return; done = true; clearInterval(tick);
+    const good = choice === q[1];
+    [...opts.children].forEach(b => {
+      b.disabled = true;
+      if (b.dataset.v === q[1]) { b.classList.add('ok'); b.textContent = '✓ ' + b.textContent; }
+      else if (b.dataset.v === choice) { b.classList.add('no'); b.textContent = '✗ ' + b.textContent; }
+    });
+    if (good) { S.score++; missed.delete(q[0]); } else { S.wrong.push(q); missed.add(q[0]); }
+    save();
+    const exp = el('div', null, {className:'exp'});
+    exp.append(el('strong', good ? 'Correct.' : (why || 'Not quite.')));
+    if (!good) exp.append(el('div', 'Answer: ' + q[1]));
+    exp.append(el('div', q[5]));
+    const next = el('button', S.i + 1 < S.qs.length ? 'Next →' : 'See results', {onclick:() => { S.i++; show(); }});
+    after.replaceChildren(exp, next);
+    next.focus({preventScroll:true});
+    idk.disabled = true;
+  }
+  shuffle(q.slice(1, 5)).forEach(v => {
+    const b = el('button', v, {onclick:() => answer(v)}); b.dataset.v = v; opts.append(b);
+  });
+  const idk = el('button', "I don't know", {onclick:() => answer(null, 'Here it is.')});
+  const row = el('div', null, {className:'row'});
+  row.append(idk, el('button', 'Menu', {onclick:home}));
+  app.append(top, bar, el('div', q[0], {className:'q'}), opts, row, after);
+  window.scrollTo(0, 0);
+  if (seconds) {
+    const limit = Date.now() + seconds * 1000;
+    const upd = () => {
+      const left = Math.max(0, Math.ceil((limit - Date.now()) / 1000));
+      clock.textContent = '⏱ ' + left + ' s';
+      if (!left) answer(null, "Time's up.");
+    };
+    tick = setInterval(upd, 250); upd();
+  }
+}
+
+function end() {
+  app.replaceChildren(el('h1', S.name),
+    el('p', 'Score: ' + S.score + ' / ' + S.qs.length + ' (' + Math.round(100 * S.score / S.qs.length) + '%)'));
+  const row = el('div', null, {className:'row'}), w = S.wrong, name = S.name;
+  if (w.length) row.append(el('button', 'Retry the ' + w.length + ' missed', {onclick:() => start(name, shuffle(w))}));
+  row.append(el('button', 'Menu', {onclick:home}));
+  app.append(row);
+  w.forEach(q => {
+    const d = el('div', null, {className:'exp'});
+    d.append(el('strong', q[0]), el('div', q[1]), el('div', q[5], {className:'mut'}));
+    app.append(d);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
+  const b = document.querySelectorAll('.opts button')[+e.key - 1];
+  if (b) b.click();
+});
+home();
+</script>
+</body>
+</html>
