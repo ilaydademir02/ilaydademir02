@@ -46,7 +46,7 @@
   <script>
     (() => {
       const pages = [
-        'home', 'notes', 'thesis', 'documents',
+        'home', 'notes', 'blog', 'thesis', 'documents',
         'contact', 'paintings', 'links'
       ];
 
@@ -67,6 +67,7 @@
 
     html[data-page="home"] #home,
     html[data-page="notes"] #notes,
+    html[data-page="blog"] #blog,
     html[data-page="thesis"] #thesis,
     html[data-page="documents"] #documents,
     html[data-page="contact"] #contact,
@@ -127,6 +128,61 @@
     .thesis-card + .thesis-card {
       margin-top: 1.25rem;
     }
+
+    /* Blog */
+    .blog-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0 0 1.25rem;
+    }
+
+    .blog-chip {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 0.1rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+    }
+
+    button.blog-chip { cursor: pointer; }
+
+    .blog-chip.on {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .blog-card {
+      display: block;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--pc, var(--accent));
+      border-radius: 4px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-card + .blog-card { margin-top: 1.25rem; }
+    .blog-card:hover { border-color: var(--pc, var(--accent)); }
+
+    .blog-card h2 {
+      margin: 0 0 0.25rem;
+      color: var(--pc, var(--accent));
+    }
+
+    .blog-card .blog-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .blog-card p { margin: 0.6rem 0 0; }
 
     /* Paintings gallery */
     .paintings-gallery {
@@ -252,6 +308,7 @@
         <ul>
           <li><a href="?page=home">Home</a></li>
           <li><a href="?page=notes">Notes</a></li>
+          <li><a href="?page=blog">Blog</a></li>
           <li><a href="?page=thesis">Master's theses</a></li>
           <li><a href="?page=documents">Documents</a></li>
           <li><a href="?page=contact">Contact</a></li>
@@ -326,6 +383,15 @@
             Download document (PDF)
           </a>
         </div>
+      </div>
+    </section>
+
+    <!-- BLOG: filled from blog/posts.json (exported from the Claude blog) -->
+    <section id="blog" class="section alt" aria-labelledby="blog-title">
+      <div class="section-inner">
+        <h1 id="blog-title">Blog</h1>
+        <div id="blogFilter" class="blog-filter"></div>
+        <div id="blogList"><p>Loading…</p></div>
       </div>
     </section>
 
@@ -587,6 +653,7 @@
       const labels = {
         home: 'Home',
         notes: 'Notes',
+        blog: 'Blog',
         thesis: "Master's theses",
         documents: 'Documents',
         contact: 'Contact',
@@ -619,6 +686,77 @@
 
       // Support old bookmarks such as #paintings.
       window.addEventListener('hashchange', updatePage);
+
+      // Blog: list the posts published from the Claude blog.
+      (async () => {
+        const list = document.getElementById('blogList');
+        const filter = document.getElementById('blogFilter');
+        let posts = [];
+        let active = '';
+
+        const plain = s => String(s || '').replace(/\$/g, '');
+
+        function draw() {
+          list.replaceChildren();
+          const shown = posts.filter(p => !active || p.keywords.includes(active));
+          if (!shown.length) {
+            list.innerHTML = '<p>No posts yet.</p>';
+            return;
+          }
+          for (const p of shown) {
+            const a = document.createElement('a');
+            a.className = 'blog-card';
+            a.href = 'blog/' + encodeURIComponent(p.slug) + '.html';
+            a.style.setProperty('--pc', /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '');
+            const h = document.createElement('h2');
+            h.textContent = plain(p.title);
+            const m = document.createElement('div');
+            m.className = 'blog-meta';
+            const d = document.createElement('span');
+            d.textContent = new Date(p.date + 'T12:00:00').toLocaleDateString(
+              'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+            m.append(d);
+            p.keywords.forEach(k => {
+              const c = document.createElement('span');
+              c.className = 'blog-chip';
+              c.textContent = k;
+              m.append(c);
+            });
+            a.append(h, m);
+            if (p.abstract) {
+              const ab = document.createElement('p');
+              ab.textContent = plain(p.abstract);
+              a.append(ab);
+            }
+            list.append(a);
+          }
+        }
+
+        try {
+          const r = await fetch('blog/posts.json', { cache: 'no-cache' });
+          if (!r.ok) throw new Error();
+          posts = await r.json();
+        } catch (e) {
+          list.innerHTML = '<p>No posts yet.</p>';
+          return;
+        }
+
+        const kws = [...new Set(posts.flatMap(p => p.keywords))].sort();
+        kws.forEach(k => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'blog-chip';
+          b.textContent = k;
+          b.addEventListener('click', () => {
+            active = active === k ? '' : k;
+            filter.querySelectorAll('button').forEach(x =>
+              x.classList.toggle('on', x.textContent === active));
+            draw();
+          });
+          filter.append(b);
+        });
+        draw();
+      })();
 
       const dialog = document.getElementById('paintingLightbox');
       const image = document.getElementById('lightboxImage');
