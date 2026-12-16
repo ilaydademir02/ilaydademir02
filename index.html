@@ -76,6 +76,17 @@
       display: block;
     }
 
+    /* Home: centre the intro vertically so it fills the screen. */
+    html[data-page="home"] main {
+      display: flex;
+      flex-direction: column;
+    }
+    html[data-page="home"] #home {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
     body {
       min-height: 100vh;
       display: flex;
@@ -327,8 +338,8 @@
         <img class="hero-photo"
              src="assets/IMG_2030.jpeg"
              alt="Photo credits to Zeynep"
-             width="264"
-             height="264">
+             width="420"
+             height="420">
 
         <div class="hero-text">
           <p class="eyebrow">Mathematics student</p>

@@ -142,10 +142,11 @@ button:focus-visible {
    HERO
    ========================================================= */
 .hero {
-  padding: 5em 1.5em 4em;
+  padding: 3.5em 1.5em 3.5em;
 }
 
 .hero-inner {
+  width: 100%;
   max-width: var(--wide-width);
   margin: 0 auto;
   display: flex;
@@ -154,7 +155,7 @@ button:focus-visible {
 }
 
 .hero-photo {
-  width: min(264px, 70vw);
+  width: clamp(240px, 30vw, 420px);
   height: auto;
   aspect-ratio: 1 / 1;
   border-radius: 4px;
