@@ -154,8 +154,9 @@ button:focus-visible {
 }
 
 .hero-photo {
-  width: 176px;
-  height: 176px;
+  width: min(264px, 70vw);
+  height: auto;
+  aspect-ratio: 1 / 1;
   border-radius: 4px;
   object-fit: cover;
   border: 1px solid var(--border);
