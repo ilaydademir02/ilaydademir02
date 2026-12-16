@@ -1,1 +1,21 @@
-[]
+[
+ {
+  "id": "pmxq6mp8m922",
+  "slug": "band-surgery-on-links-and-dna-topology",
+  "title": "Band surgery on links and DNA topology",
+  "date": "2026-12-16",
+  "author": "Ilayda Demir",
+  "abstract": "One link can be related to another via band surgery on links. This gives rise to a distance between links, moreover link cobordisms can be studied using classical invariants such as signature. The scene of band-surgeries occur in our body cells, each second : DNA replications causes daughter chromosomes to be linked and unknotting them is a question of life-death for a living cell. Nature designed an excellent machine called \"site-specific recombinase\" which works to untangle those DNA copies and understanding it is crucial. What a beautiful way of intersecting mathematics and biology!",
+  "keywords": [
+   "knots",
+   "links",
+   "pathway",
+   "Gordian distance",
+   "band surgery",
+   "nullification",
+   "DNA",
+   "site-specific recombinase"
+  ],
+  "color": "#1f6fb5"
+ }
+]
